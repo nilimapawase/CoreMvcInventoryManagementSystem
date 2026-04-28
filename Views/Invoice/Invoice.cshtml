@@ -1,0 +1,316 @@
+﻿@{
+    ViewData["Title"] = "Invoice";
+    Layout = "~/Views/Shared/_MainLayout.cshtml";
+    List<TblCustomer> customers = (List<TblCustomer>)ViewData["invoices"];
+}
+
+<div class="row mt-2">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">New Invoice</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Customer</label>
+                        <select id="ddcustomer" class="form-select">
+                            <option selected disabled>Select Customer</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date</label>
+                        <input type="date" id="txtdate" class="form-control" />
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="row g-1 align-items-end">
+                        <div class="col">
+                            <label class="form-label mb-1">Product</label>
+                            <select id="ddproduct" class="form-select form-select-sm" onchange="fillProductDetails()">
+                                <option selected disabled>Select Product</option>
+                            </select>
+                        </div>
+                        <div class="col">
+                            <label class="form-label mb-1">Rate</label>
+                            <input type="text" id="txtrate" class="form-control form-control-sm" readonly />
+                        </div>
+                        <div class="col">
+                            <label class="form-label mb-1">GST</label>
+                            <input type="text" id="txtgst" class="form-control form-control-sm" readonly />
+                        </div>
+                        <div class="col">
+                            <label class="form-label mb-1">Stock</label>
+                            <input type="text" id="txtstock" class="form-control form-control-sm" readonly />
+                        </div>
+                        <div class="col">
+                            <label class="form-label mb-1">Quantity</label>
+                            <input type="number" id="txtquantity" class="form-control form-control-sm" min="1" oninput="calcAmount()" />
+                        </div>
+                        <div class="col">
+                            <label class="form-label mb-1">Amount</label>
+                            <input type="text" id="txtamount" class="form-control form-control-sm" readonly />
+                        </div>
+                        <div class="col-auto">
+                            <label class="form-label mb-1 d-block">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="addProduct()">+</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3 table-responsive">
+                    <table class="table table-bordered table-sm">
+                        <thead>
+                            <tr>
+                                <th>Sr No</th>
+                                <th>Product Name</th>
+                                <th>Rate</th>
+                                <th>GST</th>
+                                <th>Stock</th>
+                                <th>Quantity</th>
+                                <th>Total Amount</th>
+                                <th>Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbldata"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="6" class="text-end fw-bold">Total =  </td>
+                                <td id="grandTotal" class="fw-bold">0.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="mb-3">
+                    <input type="button" value="Submit" onclick="submitCustomerInvoice()" class="btn btn-primary" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <h5 class="mb-3">Invoice Records</h5>
+        @foreach (var item in customers)
+        {
+            if (item.TblInvoiceDetails != null && item.TblInvoiceDetails.Count > 0)
+            {
+                foreach (var invoice in item.TblInvoiceDetails)
+                {
+                    <div class="card mb-3 shadow-sm">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">@item.CustomerName</h6>
+                            <span>Date : @invoice.InvoiceDate?.ToString("dd-MM-yyyy")</span>
+                        </div>
+                        <div class="card-body p-2">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Rate</th>
+                                        <th>GST</th>
+                                        <th>Stock</th>
+                                        <th>Quantity</th>
+                                        <th>Total Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if(invoice.TblInvoiceProducts!=null)
+                                    {
+                                        foreach(var p in invoice.TblInvoiceProducts)
+                                        {
+                                            var rate = p.Product?.Rate ?? 0;
+                                            var gst = p.Product?.Gst ?? 0;
+                                            var qty = p.Quantity ?? 0;
+                                            var lineTotal = qty * rate * (1 + gst / 100);
+                                            <tr>
+                                                <td>@p.Product?.ProductName</td>
+                                                <td>@p.Product?.Rate</td>
+                                                <td>@p.Product?.Gst</td>
+                                                <td>@p.Product?.StockQuantity</td>
+                                                <td>@p.Quantity</td>
+                                                <td>@lineTotal.ToString("0.00")</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="5" class="text-end fw-bold text-center" >Grand Total </td>
+                                        <td class="fw-bold">@invoice.TotalAmount?.ToString("0.00")</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>
+
+<script>
+    var products = [];
+    var cartItems = [];
+
+    // ── Load Customers ──────────────────────────────────────
+    const fetchCustomers = async () => {
+        const response = await fetch("/Invoice/GetCustomers");
+        const data = await response.json();
+        var html = "<option selected disabled>Select Customer</option>";
+        data.forEach(function (c) {
+            html += "<option value=" + c.customerId + ">" + c.customerName + "</option>";
+        });
+        document.getElementById("ddcustomer").innerHTML = html;
+    };
+    fetchCustomers();
+
+    // ── Load Products ───────────────────────────────────────
+    const fetchProducts = async () => {
+        const response = await fetch("/Invoice/GetProducts");
+        products = await response.json();
+        var html = "<option selected disabled>Select Product</option>";
+        products.forEach(function (p) {
+            html += "<option value=" + p.productId + ">" + p.productName + "</option>";
+        });
+        document.getElementById("ddproduct").innerHTML = html;
+    };
+    fetchProducts();
+
+    // ── Auto-fill Rate / GST / Stock on product select ──────
+    const fillProductDetails = () => {
+        var pid = parseInt(document.getElementById("ddproduct").value);
+        var product = products.find(p => p.productId === pid);
+        if (product) {
+            document.getElementById("txtrate").value = product.rate;
+            document.getElementById("txtgst").value = product.gst;
+            document.getElementById("txtstock").value = product.stockQuantity;
+            document.getElementById("txtquantity").value = "";
+            document.getElementById("txtamount").value = "";
+        }
+    };
+
+    // ── Calculate Amount on Quantity input ───────────────────
+    const calcAmount = () => {
+        var rate = parseFloat(document.getElementById("txtrate").value) || 0;
+        var gst = parseFloat(document.getElementById("txtgst").value) || 0;
+        var qty = parseFloat(document.getElementById("txtquantity").value) || 0;
+        var amount = qty * rate * (1 + gst / 100);
+        document.getElementById("txtamount").value = amount.toFixed(2);
+    };
+
+    // ── Add Product to Cart ──────────────────────────────────
+    const addProduct = () => {
+        var ddproduct = document.getElementById("ddproduct");
+        var pid = parseInt(ddproduct.value);
+        var pname = ddproduct.options[ddproduct.selectedIndex].text;
+        var rate = parseFloat(document.getElementById("txtrate").value);
+        var gst = parseFloat(document.getElementById("txtgst").value);
+        var stock = parseFloat(document.getElementById("txtstock").value);
+        var qty = parseInt(document.getElementById("txtquantity").value);
+        var amount = parseFloat(document.getElementById("txtamount").value);
+
+        if (!pid || !qty || qty <= 0) {
+            alert("Please select a product and enter a valid quantity.");
+            return;
+        }
+        if (qty > stock) {
+            alert("Quantity exceeds available stock (" + stock + ")!");
+            return;
+        }
+
+        cartItems.push({
+            ProductId: pid,
+            ProductName: pname,
+            Rate: rate,
+            Gst: gst,
+            Stock: stock,
+            Quantity: qty,
+            TotalAmount: amount
+        });
+
+        displayTable();
+        clearProductFields();
+    };
+
+    // ── Render Cart Table ────────────────────────────────────
+    const displayTable = () => {
+        var html = "";
+        var grand = 0;
+        cartItems.forEach(function (d, k) {
+            grand += d.TotalAmount;
+            html += "<tr>" +
+                "<td>" + (k + 1) + "</td>" +
+                "<td>" + d.ProductName + "</td>" +
+                "<td>" + d.Rate + "</td>" +
+                "<td>" + d.Gst + "</td>" +
+                "<td>" + d.Stock + "</td>" +
+                "<td>" + d.Quantity + "</td>" +
+                "<td>" + d.TotalAmount.toFixed(2) + "</td>" +
+                "<td><button class='btn btn-danger btn-sm' onclick='removeItem(" + k + ")'>X</button></td>" +
+                "</tr>";
+        });
+        document.getElementById("tbldata").innerHTML = html;
+        document.getElementById("grandTotal").innerText = grand.toFixed(2);
+    };
+
+    // ── Remove Item from Cart ────────────────────────────────
+    const removeItem = (index) => {
+        cartItems.splice(index, 1);
+        displayTable();
+    };
+
+    // ── Clear Product Input Fields ───────────────────────────
+    const clearProductFields = () => {
+        document.getElementById("ddproduct").selectedIndex = 0;
+        document.getElementById("txtrate").value = "";
+        document.getElementById("txtgst").value = "";
+        document.getElementById("txtstock").value = "";
+        document.getElementById("txtquantity").value = "";
+        document.getElementById("txtamount").value = "";
+    };
+
+    // ── Submit Invoice ───────────────────────────────────────
+    const submitCustomerInvoice = async () => {
+        var customerId = document.getElementById("ddcustomer").value;
+        var date = document.getElementById("txtdate").value;
+
+        if (!customerId || customerId === "Select Customer") {
+            alert("Please select a customer.");
+            return;
+        }
+        if (!date) {
+            alert("Please select a date.");
+            return;
+        }
+        if (cartItems.length === 0) {
+            alert("Please add at least one product.");
+            return;
+        }
+
+        var totalAmount = cartItems.reduce(function (sum, item) {
+            return sum + item.TotalAmount;
+        }, 0);
+
+        var st = {
+            "CustomerId": parseInt(customerId),
+            "InvoiceDate": date,
+            "TotalAmount": totalAmount,
+            "TblInvoiceProducts": cartItems.map(function (item) {
+                return {
+                    "ProductId": item.ProductId,
+                    "Quantity": item.Quantity
+                };
+            })
+        };
+
+        const response = await fetch("/Invoice/AddInvoice", {
+            method: "post",
+            body: JSON.stringify(st),
+            headers: {
+                "content-type": "application/json"
+            }
+        });
+
+        const msg = await response.text();
+        alert(msg);
+        window.location.reload();
+    };
+</script>
+

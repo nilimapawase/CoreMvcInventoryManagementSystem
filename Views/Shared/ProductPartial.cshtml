@@ -1,0 +1,51 @@
+﻿<div class="row mt-2">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>Product Form</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label>Product Id</label>
+                    <input type="text" id="pid" disabled class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label>Product Name</label>
+                    <input type="text" id="pname" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label>Rate</label>
+                    <input type="text" id="rate" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label>Gst</label>
+                    <input type="text" id="gst" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label>Stock Quantity</label>
+                    <input type="text" id="stockquantity" class="form-control" />
+                </div>
+            </div>
+            <div class="card-footer">
+                <input type="button" value="Submit" id="btnsubmit" class="btn btn-primary" onclick="AddProduct()" />
+                <input type="button" value="Update" id="btnupdate" class="btn btn-info" onclick="UpdateProduct()" />
+                <input type="button" value="Cancle" class="btn btn-danger" onclick="ClearData()" />
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Sr No</th>
+                    <th>Product Name</th>
+                    <th>Rate</th>
+                    <th>GST</th>
+                    <th>Stock Quantity</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbldata"></tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,106 @@
+﻿@* @model TblProduct
+@{
+    ViewData["Title"] = "Product";
+    Layout = "~/Views/Shared/_MainLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-4">
+            @if (ViewBag.msg != null)
+            {
+                <div id="smsg" class="alert alert-success alert-dismissible fade show">
+                    <strong>Success!</strong> @ViewBag.msg
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @using (Html.BeginForm())
+            {
+                <div class="card mt-2">
+                    <div class="card-header text-center">
+                        <h4>Add Product</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label>Product Name</label>
+                            @Html.TextBoxFor(e => e.ProductName, new { @class = "form-control", placeholder = "Product Name" })
+                        </div>
+                        <div class="mb-3">
+                            <label>Rate</label>
+                            @Html.TextBoxFor(e => e.Rate, new { @class = "form-control", placeholder = "Rate" })
+                        </div>
+                        <div class="mb-3">
+                            <label>GST</label>
+                            @Html.TextBoxFor(e => e.Gst, new { @class = "form-control", placeholder = "Gst" })
+                        </div>
+                        <div class="mb-3">
+                            <label>Stock Quantity</label>
+                            @Html.TextBoxFor(e => e.StockQuantity, new { @class = "form-control", placeholder = "Stock Quantity" })
+                        </div>
+                        
+                    </div>
+                    <div class="card-footer text-center mb-3">
+                        <input type="submit" value="Add Product" class="btn btn-primary">
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8">
+            <div class="card mt-2">
+
+                <div class="card-header">
+                    <h4>Product List</h4>
+                </div>
+
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Sr No</th>
+                                <th>Product Name</th>
+                                <th>Rate</th>
+                                <th>GST</th>
+                                <th>Stock Quantity</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @{
+                                int i = 1;
+                                List<TblProduct> lst = (List<TblProduct>)ViewData["products"];
+                            }
+
+                            @foreach (var c in lst)
+                            {
+                                <tr>
+                                    <td>@i</td>
+                                    <td>@c.ProductName</td>
+                                    <td>@c.Rate</td>
+                                    <td>@c.Gst</td>
+                                    <td>@c.StockQuantity</td>
+                                </tr>
+
+                                i++;
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    setTimeout(function () {
+        var msg = document.getElementById('smsg');
+        if (msg) {
+            msg.style.display = "none";
+        }
+    }, 3000);
+</script>
+
+
+ *@

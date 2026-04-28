@@ -1,0 +1,104 @@
+﻿@* @model TblCustomer
+@{
+    ViewData["Title"] = "Customer";
+    Layout = "~/Views/Shared/_MainLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-4">
+            @if (ViewBag.msg != null)
+            {
+                <div id="smsg" class="alert alert-success alert-dismissible fade show">
+                    <strong>Success!</strong> @ViewBag.msg
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @using (Html.BeginForm())
+            {
+                <div class="card mt-2">
+                    <div class="card-header text-center">
+                        <h4>Add Customer</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label>Customer Name</label>
+                            @Html.TextBoxFor(e => e.CustomerName, new { @class = "form-control", placeholder = "Customer Name" })
+                        </div>
+                        <div class="mb-3">
+                            <label>Email Address</label>
+                            @Html.TextBoxFor(e => e.EmailAddress, new { @class = "form-control", placeholder = "Email Address" })
+                        </div>
+                        <div class="mb-3">
+                            <label>Mobile Number</label>
+                            @Html.TextBoxFor(e => e.MobileNumber, new { @class = "form-control", placeholder = "Mobile Number" })
+                        </div>
+                        <div class="mb-3">
+                            <label>City</label>
+                            @Html.TextBoxFor(e => e.City, new { @class = "form-control", placeholder = "City" })
+                        </div>
+                    </div>
+                    <div class="card-footer text-center mb-3">
+                        <input type="submit" value="Add Customer" class="btn btn-primary">
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8">
+            <div class="card mt-2">
+
+                <div class="card-header">
+                    <h4>Customer List</h4>
+                </div>
+
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Sr No</th>
+                                <th>Customer Name</th>
+                                <th>Email Address</th>
+                                <th>Mobile Number</th>
+                                <th>City</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @{
+                                int i = 1;
+                                List<TblCustomer> lst = (List<TblCustomer>)ViewData["customers"];
+                            }
+
+                            @foreach (var c in lst)
+                            {
+                                <tr>
+                                    <td>@i</td>
+                                    <td>@c.CustomerName</td>
+                                    <td>@c.EmailAddress</td>
+                                    <td>@c.MobileNumber</td>
+                                    <td>@c.City</td>
+                                </tr>
+
+                                i++;
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    setTimeout(function () {
+        var msg = document.getElementById('smsg');
+        if (msg) {
+            msg.style.display = "none";
+        }
+    }, 3000);
+</script>
+
+ *@
