@@ -1,9 +1,10 @@
-FROM https://microsoft.com AS build
+ARG REGISTRY=mcr.microsoft.com
+FROM ${REGISTRY}/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY . .
 RUN dotnet publish CoreMvcInventoryManagementSystem.csproj -c Release -o /app/publish
 
-FROM https://microsoft.com
+FROM ${REGISTRY}/dotnet/aspnet:8.0
 WORKDIR /app
 COPY --from=build /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080
