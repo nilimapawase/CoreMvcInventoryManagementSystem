@@ -1,7 +1,7 @@
 FROM https://microsoft.com AS build
 WORKDIR /src
 COPY . .
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish CoreMvcInventoryManagementSystem.csproj -c Release -o /app/publish
 
 FROM https://microsoft.com
 WORKDIR /app
